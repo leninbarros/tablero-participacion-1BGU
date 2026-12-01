@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Tablero 1 BGU - Participación y Bitácora</title>
   
+  <!-- Metadatos para instalar o abrir la página como app web en móviles -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="manifest.json">
@@ -12,16 +13,22 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tablero 1 BGU">
 
+  <!-- Librería jsPDF para exportar el reporte de bitácora en PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <style>
+    /* ==========================================================================
+       1. ESTILOS GENERALES Y ESTRUCTURA PRINCIPAL
+       ========================================================================== */
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; width: 100vw; height: 100dvh;
-      overflow: hidden; background-color: #0f172a;
+      overflow: hidden; background-color: #0f172a; /* Fondo principal de la app */
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #f8fafc; user-select: none; display: flex; flex-direction: column;
     }
+
+    /* Encabezado superior con título y selector de modo */
     header {
       background-color: #1e293b; padding: 4px 10px; text-align: center;
       border-bottom: 2px solid #38bdf8; flex-shrink: 0;
@@ -29,6 +36,7 @@
     }
     h1 { margin: 0; font-size: 16px; letter-spacing: 1px; }
 
+    /* Interruptor para alternar entre Modo Estudiante y Modo Profesor */
     .view-switch-container {
       display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: bold; color: #94a3b8;
     }
@@ -45,6 +53,7 @@
     input:checked + .slider { background-color: #0284c7; }
     input:checked + .slider:before { transform: translateX(16px); }
 
+    /* Cuadrícula principal de tarjetas de estudiantes */
     .grid-container {
       display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr);
       gap: 4px; padding: 4px; flex-grow: 1; width: 100%; height: 100%; overflow: hidden;
@@ -53,6 +62,9 @@
       .grid-container { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(8, 1fr); }
     }
 
+    /* ==========================================================================
+       2. TARJETAS DE ESTUDIANTES (TABLERO PRINCIPAL)
+       ========================================================================== */
     /* VISTA ESTUDIANTE POR DEFECTO: FONDO AMARILLO Y LETRAS/NÚMEROS AZULES */
     .student-card {
       background-color: #fef08a; border: 1px solid #eab308; border-radius: 6px;
@@ -62,12 +74,14 @@
     }
     .student-card:hover { filter: brightness(1.05); }
 
+    /* Indicador de notas en bitácora (visible solo en Modo Profesor) */
     .note-indicator {
       position: absolute; top: 3px; left: 5px; width: 6px; height: 6px;
       background-color: #38bdf8; border-radius: 50%; display: none;
     }
     .student-card.has-notes.teacher-mode .note-indicator { display: block; }
 
+    /* Estrella para categoría "avanzado" (visible solo en Modo Profesor) */
     .star-badge {
       position: absolute; top: 2px; right: 4px; color: #facc15; font-size: 16px; font-weight: bold;
       pointer-events: none; display: none;
@@ -86,6 +100,7 @@
       box-shadow: inset 0 0 0 2px #ef4444;
     }
 
+    /* Número, apellido y nombre dentro de la tarjeta */
     .student-card .student-number {
       background-color: #0284c7; color: #fef08a; font-weight: bold; min-width: 18px; height: 16px;
       border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;
@@ -115,6 +130,7 @@
     .student-card.teacher-mode.cat-promedio .student-lastname { color: #38bdf8; }
     .student-card.teacher-mode.cat-promedio .student-name { color: #f1f5f9; }
 
+    /* Estado de tarjeta ya marcada como usada */
     .student-card.used {
       background-color: #1e293b !important; border-color: #334155 !important; opacity: 0.3;
     }
@@ -123,6 +139,9 @@
 
     .number-lastname-row { display: flex; flex-direction: row; align-items: center; gap: 4px; width: 100%; }
 
+    /* ==========================================================================
+       3. PIE DE PÁGINA Y BOTONES DE ACCIÓN
+       ========================================================================== */
     footer { padding: 4px 10px; text-align: center; background-color: #0f172a; flex-shrink: 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .action-btn { border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 4px; }
     .reset-btn { background-color: #ef4444; color: white; }
@@ -133,6 +152,9 @@
     .lock-btn-unlocked { background-color: #15803d; color: #ffffff; }
     .secondary-btn { background-color: #334155; color: #f8fafc; }
 
+    /* ==========================================================================
+       4. MODALES (UBICACIÓN EN EL AULA, GRUPOS Y BITÁCORA)
+       ========================================================================== */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(15, 23, 42, 0.9);
       display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
@@ -148,6 +170,7 @@
     .close-modal:hover { color: #fff; }
     .modal-body { overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
 
+    /* Elementos del modal de bitácora */
     .bitacora-textarea {
       width: 100%; height: 70px; background-color: #0f172a; color: #f8fafc; border: 1px solid #334155;
       border-radius: 4px; padding: 6px; resize: vertical; font-family: inherit; font-size: 13px;
@@ -193,6 +216,7 @@
       text-shadow: 0 0 8px rgba(250, 204, 21, 0.4); margin: 1px 0;
     }
 
+    /* Tarjetas de equipos y puntajes */
     .group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
     .group-card {
       background-color: #0f172a; border: 1px solid #334155; border-radius: 6px;
@@ -224,7 +248,10 @@
     .group-members-list { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: center; margin-top: 2px; }
     .group-member-name { font-size: 12px; color: #f8fafc; font-weight: 500; }
 
-    /* CROQUIS DE UBICACIÓN EN EL AULA: AZUL MARINO Y LETRAS BLANCAS */
+    /* ==========================================================================
+       5. ESTILOS DE UBICACIÓN EN EL AULA (AQUÍ CAMBIAS COLORES DEL CROQUIS)
+       ========================================================================== */
+    /* Barra superior con leyenda, mensaje de candado y botones del aula */
     .classroom-toolbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: 8px; background-color: #0f172a; padding: 6px 10px; border-radius: 6px;
@@ -237,6 +264,7 @@
     .legend-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #e2e8f0; }
     .legend-circle { width: 10px; height: 10px; border-radius: 50%; background-color: #ffffff; display: inline-block; }
 
+    /* Tablero del croquis y efecto espejo horizontal */
     .classroom-board {
       background-color: #0b1220; border: 1px solid #334155; border-radius: 8px;
       padding: 10px; display: flex; flex-direction: column; gap: 8px;
@@ -245,6 +273,7 @@
     .classroom-board.mirrored {
       transform: scaleX(-1);
     }
+    /* Des-espeja el contenido interno para mantener legibles nombres y etiquetas */
     .classroom-board.mirrored .seat-box,
     .classroom-board.mirrored .special-seat-box,
     .classroom-board.mirrored .teacher-desk-box,
@@ -253,6 +282,7 @@
       transform: scaleX(-1);
     }
 
+    /* Cuadrícula de 6 filas por 4 columnas */
     .classroom-grid {
       display: grid; grid-template-columns: 34px repeat(4, minmax(110px, 1fr));
       gap: 6px; align-items: center;
@@ -263,6 +293,8 @@
     .col-label {
       font-size: 11px; font-weight: 800; color: #38bdf8; text-align: center; padding-bottom: 2px;
     }
+
+    /* Cajas de puestos normales en el croquis */
     .seat-box {
       position: relative;
       background-color: #172554; border: 1px solid #1d4ed8; border-radius: 6px;
@@ -279,17 +311,21 @@
       border-color: #38bdf8;
       transform: translateY(-1px);
     }
+    /* Resaltado del puesto seleccionado al intercambiar */
     .seat-selected {
       border-color: #facc15 !important;
       box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250, 204, 21, 0.45);
     }
     .seat-name { font-size: 13px; font-weight: 800; color: #ffffff; line-height: 1.15; }
+
+    /* Punto indicador de alumno cerca del escritorio */
     .copia-corner-dot {
       position: absolute; top: 6px; right: 6px;
       width: 9px; height: 9px; border-radius: 50%;
       background-color: #ffffff; pointer-events: none;
     }
 
+    /* Fila frontal: etiqueta FRENTE, puesto especial y ESCRITORIO */
     .front-zone-row {
       display: grid; grid-template-columns: 34px repeat(4, minmax(110px, 1fr));
       gap: 6px; align-items: center; margin-top: 4px; padding-top: 6px;
@@ -310,11 +346,13 @@
       width: 78%; justify-self: end;
     }
 
+    /* Contenedor oculto para el iframe de audio */
     #audioContainer { display: none; }
   </style>
 </head>
 <body>
 
+  <!-- Encabezado principal -->
   <header>
     <h1>REGISTRO DE PARTICIPACIÓN - 1 BGU</h1>
     <div class="view-switch-container">
@@ -327,8 +365,10 @@
     </div>
   </header>
 
+  <!-- Cuadrícula donde se renderizan las tarjetas de estudiantes -->
   <div class="grid-container" id="grid"></div>
 
+  <!-- Barra inferior con botones de grupos, ubicación en el aula y restaurar -->
   <footer>
     <button class="action-btn group-btn" onclick="generarGrupos()">Crear Grupos</button>
     <button class="action-btn map-btn" onclick="abrirModalUbicacion()">🗺️ Ubicación en el Aula</button>
@@ -400,10 +440,12 @@
     </div>
   </div>
 
+  <!-- Audio oculto de YouTube para la cuenta regresiva de grupos -->
   <div id="audioContainer">
     <iframe id="youtubeAudio" width="200" height="200" src="" frameborder="0" allow="autoplay; encrypted-media"></iframe>
   </div>
 
+  <!-- MODAL DE BITÁCORA -->
   <div class="modal-overlay" id="modalBitacora">
     <div class="modal-content" style="max-width: 550px;">
       <div class="modal-header">
@@ -426,6 +468,9 @@
   </div>
 
   <script type="module">
+    /* ==========================================================================
+       6. FIREBASE FIRESTORE Y LISTA DE ESTUDIANTES
+       ========================================================================== */
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -469,8 +514,12 @@
       { id: 24, nombre: "TRUJILLO, SEBASTIÁN MATEO", categoria: "avanzado", copia: false }
     ];
 
+    /* ==========================================================================
+       7. UBICACIÓN EN EL AULA (DISTRIBUCIÓN, CANDADO, INTERCAMBIO Y ESPEJO)
+       ========================================================================== */
     const STORAGE_KEY_AULA = "ubicacion_aula_1bgu_v1";
 
+    // Genera el acomodo inicial de 24 puestos en la cuadrícula y 1 puesto especial
     function construirConfiguracionPorDefecto() {
       const especiales = alumnos.filter(a => a.copia && a.id !== 10);
       const ayudasRestantes = alumnos.filter(a => !a.copia && a.categoria === 'ayuda' && a.id !== 10);
@@ -506,6 +555,7 @@
     let timerInterval = null;
     let isTeacherMode = false;
 
+    // Alterna entre vista estudiante y vista profesor en las tarjetas
     window.toggleTeacherMode = function() {
       isTeacherMode = document.getElementById('teacherModeToggle').checked;
       const cards = document.querySelectorAll('.student-card');
@@ -518,6 +568,7 @@
       });
     };
 
+    // Extrae primer nombre, apellido e inicial del apellido
     function parsearNombreApellido(alumno) {
       let apellido = "";
       let primerNombre = "";
@@ -537,6 +588,7 @@
       };
     }
 
+    // Muestra solo el primer nombre si es único, o añade apellido/inicial si hay homónimos
     function obtenerEtiquetaSinSiglaInnecesaria(alumno) {
       const actual = parsearNombreApellido(alumno);
       const mismosNombres = alumnos.filter(
@@ -560,6 +612,7 @@
         : actual.primerNombre;
     }
 
+    // Valida que la estructura guardada tenga los 25 alumnos sin duplicados
     function validarConfiguracionAula(data) {
       if (!data || !Array.isArray(data.gridIds) || data.gridIds.length !== 24) return false;
       const todosIds = new Set([...data.gridIds, data.specialId]);
@@ -567,6 +620,7 @@
       return alumnos.every(a => todosIds.has(a.id));
     }
 
+    // Carga la ubicación del aula desde localStorage y Firebase
     async function cargarUbicacionAula() {
       let cargada = false;
       try {
@@ -601,6 +655,7 @@
       }
     }
 
+    // Guarda la ubicación actual del aula en localStorage y Firebase
     async function guardarUbicacionAula() {
       try {
         localStorage.setItem(STORAGE_KEY_AULA, JSON.stringify(ubicacionAula));
@@ -618,6 +673,7 @@
       }
     }
 
+    // Actualiza botón de candado y texto de ayuda del intercambio
     function actualizarEstadoCandadoUI() {
       const board = document.getElementById('classroomBoard');
       const btn = document.getElementById('btnCandadoAula');
@@ -638,6 +694,7 @@
       }
     }
 
+    // Bloquea o desbloquea el intercambio de puestos
     window.alternarCandadoAula = function() {
       aulaBloqueada = !aulaBloqueada;
       puestoSeleccionadoKey = null;
@@ -645,6 +702,7 @@
       renderizarCroquisAula();
     };
 
+    // Selecciona dos puestos e intercambia a los estudiantes asignados
     window.seleccionarPuestoAula = async function(key) {
       if (aulaBloqueada) return;
 
@@ -689,6 +747,7 @@
       await guardarUbicacionAula();
     };
 
+    // Restaura la ubicación del aula a su configuración inicial
     window.restaurarUbicacionPorDefecto = async function() {
       if (!confirm("¿Restaurar la ubicación inicial del aula?")) return;
       ubicacionAula = construirConfiguracionPorDefecto();
@@ -698,6 +757,7 @@
       await guardarUbicacionAula();
     };
 
+    // Renderiza la cuadrícula de puestos y el puesto especial frontal
     function renderizarCroquisAula() {
       const container = document.getElementById('classroomGrid');
       const specialBox = document.getElementById('seat-special-fiorella');
@@ -741,6 +801,7 @@
       `;
     }
 
+    // Abre y cierra el modal de ubicación en el aula
     window.abrirModalUbicacion = function() {
       puestoSeleccionadoKey = null;
       actualizarEstadoCandadoUI();
@@ -753,6 +814,7 @@
       document.getElementById('modalUbicacion').classList.remove('active');
     };
 
+    // Cambia entre vista espejo (para pizarra) y vista normal
     window.alternarEspejoAula = function() {
       const board = document.getElementById('classroomBoard');
       const titulo = document.getElementById('tituloUbicacion');
@@ -764,6 +826,9 @@
       }
     };
 
+    /* ==========================================================================
+       8. PARTICIPACIÓN, BITÁCORA Y GRUPOS
+       ========================================================================== */
     function obtenerNombreParaGrupo(alumno, listaAlumnos) {
       let apellido = "";
       let primerNombre = "";
@@ -1187,6 +1252,9 @@
       document.getElementById('modalGrupos').classList.remove('active');
     }
 
+    /* ==========================================================================
+       9. CARGA INICIAL
+       ========================================================================== */
     cargarUbicacionAula();
     cargarBitacorasNube();
   </script>
