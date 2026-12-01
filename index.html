@@ -123,10 +123,11 @@
 
     .number-lastname-row { display: flex; flex-direction: row; align-items: center; gap: 4px; width: 100%; }
 
-    footer { padding: 4px 10px; text-align: center; background-color: #0f172a; flex-shrink: 0; display: flex; justify-content: center; gap: 10px; }
+    footer { padding: 4px 10px; text-align: center; background-color: #0f172a; flex-shrink: 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .action-btn { border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 4px; }
     .reset-btn { background-color: #ef4444; color: white; }
     .group-btn { background-color: #0284c7; color: white; }
+    .map-btn { background-color: #7c3aed; color: white; }
     .pdf-btn { background-color: #10b981; color: white; }
 
     .modal-overlay {
@@ -220,6 +221,71 @@
     .group-members-list { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: center; margin-top: 2px; }
     .group-member-name { font-size: 12px; color: #f8fafc; font-weight: 500; }
 
+    /* CROQUIS DE UBICACIÓN EN EL AULA (VISTA ESPEJO PARA PIZARRA) */
+    .classroom-toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; background-color: #0f172a; padding: 6px 10px; border-radius: 6px;
+      border: 1px solid #334155; font-size: 11px;
+    }
+    .classroom-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .legend-pill { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #e2e8f0; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    .classroom-board {
+      background-color: #0b1220; border: 1px solid #334155; border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.25s ease;
+    }
+    .classroom-board.mirrored {
+      transform: scaleX(-1);
+    }
+    .classroom-board.mirrored .seat-box,
+    .classroom-board.mirrored .special-seat-box,
+    .classroom-board.mirrored .teacher-desk-box,
+    .classroom-board.mirrored .row-label,
+    .classroom-board.mirrored .col-label {
+      transform: scaleX(-1);
+    }
+
+    .classroom-grid {
+      display: grid; grid-template-columns: 34px repeat(4, minmax(110px, 1fr));
+      gap: 6px; align-items: center;
+    }
+    .row-label {
+      font-size: 11px; font-weight: 800; color: #94a3b8; text-align: center;
+    }
+    .col-label {
+      font-size: 11px; font-weight: 800; color: #38bdf8; text-align: center; padding-bottom: 2px;
+    }
+    .seat-box {
+      background-color: #991b1b; border: 1px solid #ef4444; border-radius: 6px;
+      padding: 6px 8px; min-height: 54px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; gap: 2px;
+    }
+    .seat-name { font-size: 12px; font-weight: 800; color: #ffffff; line-height: 1.15; }
+    .seat-meta { font-size: 10px; font-weight: 700; color: #fecaca; }
+    .seat-tag-copia {
+      background-color: #facc15; color: #450a0a; font-size: 8px; font-weight: 900;
+      padding: 1px 4px; border-radius: 3px; text-transform: uppercase; margin-top: 1px;
+    }
+
+    .front-zone-row {
+      display: grid; grid-template-columns: 34px repeat(4, minmax(110px, 1fr));
+      gap: 6px; align-items: center; margin-top: 4px; padding-top: 6px;
+      border-top: 1px dashed #334155;
+    }
+    .special-seat-box {
+      grid-column: 3; /* Alineado con C2 */
+      background-color: #1d4ed8; border: 2px solid #60a5fa; border-radius: 6px;
+      padding: 6px 8px; text-align: center; color: #ffffff;
+    }
+    .teacher-desk-box {
+      grid-column: 5; /* Escritorio compacto en la esquina */
+      background-color: #78350f; border: 1px solid #f59e0b; border-radius: 6px;
+      padding: 6px 10px; text-align: center; color: #fef3c7; font-size: 11px; font-weight: 800;
+      width: 78%; justify-self: end;
+    }
+
     #audioContainer { display: none; }
   </style>
 </head>
@@ -241,9 +307,45 @@
 
   <footer>
     <button class="action-btn group-btn" onclick="generarGrupos()">Crear Grupos</button>
+    <button class="action-btn map-btn" onclick="abrirModalUbicacion()">🗺️ Ubicación en el Aula</button>
     <button class="action-btn reset-btn" onclick="resetAll()">Restaurar Todo el Tablero</button>
   </footer>
 
+  <!-- MODAL DE UBICACIÓN EN EL AULA -->
+  <div class="modal-overlay" id="modalUbicacion">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="tituloUbicacion">Ubicación en el Aula - 1 BGU (Vista Espejo para Pizarra)</h2>
+        <button class="close-modal" onclick="cerrarModalUbicacion()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="classroom-toolbar">
+          <div class="classroom-legend">
+            <span class="legend-pill"><span class="legend-dot" style="background:#ef4444;"></span> Puestos de clase (24)</span>
+            <span class="legend-pill"><span class="legend-dot" style="background:#3b82f6;"></span> Puesto especial Fiorella (3 meses)</span>
+            <span class="legend-pill"><span class="legend-dot" style="background:#facc15;"></span> Cerca escritorio</span>
+          </div>
+          <button class="action-btn group-btn" style="font-size:11px; padding:3px 8px;" onclick="alternarEspejoAula()">🪞 Alternar Vista Espejo</button>
+        </div>
+
+        <div class="classroom-board mirrored" id="classroomBoard">
+          <div class="classroom-grid" id="classroomGrid"></div>
+          <div class="front-zone-row">
+            <div class="row-label">FRENTE</div>
+            <div></div>
+            <div class="special-seat-box">
+              <div class="seat-name">FIORELLA L. (10)</div>
+              <div class="seat-meta">Puesto Especial · 3 meses</div>
+            </div>
+            <div></div>
+            <div class="teacher-desk-box">ESCRITORIO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE GRUPOS -->
   <div class="modal-overlay" id="modalGrupos">
     <div class="modal-content">
       <div class="modal-header">
@@ -363,6 +465,83 @@
           card.classList.remove('teacher-mode');
         }
       });
+    };
+
+    function obtenerNombreCorto(alumno) {
+      let apellido = "";
+      let primerNombre = "";
+      if (alumno.nombre.includes(',')) {
+        const [ape, nom] = alumno.nombre.split(',');
+        apellido = ape.trim();
+        primerNombre = nom.trim().split(/\s+/)[0];
+      } else {
+        const partes = alumno.nombre.trim().split(/\s+/);
+        primerNombre = partes[0];
+        apellido = partes[partes.length - 1];
+      }
+      const numStr = alumno.id < 10 ? `0${alumno.id}` : alumno.id;
+      return `${primerNombre} ${apellido.charAt(0)}. (${numStr})`;
+    }
+
+    function renderizarCroquisAula() {
+      const container = document.getElementById('classroomGrid');
+      if (!container) return;
+
+      const especiales = alumnos.filter(a => a.copia && a.id !== 10);
+      const ayudasRestantes = alumnos.filter(a => !a.copia && a.categoria === 'ayuda' && a.id !== 10);
+      const promedios = alumnos.filter(a => !a.copia && a.categoria === 'promedio' && a.id !== 10);
+      const avanzados = alumnos.filter(a => !a.copia && a.categoria === 'avanzado' && a.id !== 10);
+
+      // Orden de los 24 puestos desde F1 (cerca del escritorio/frente) hasta F6 (atrás)
+      const ordenPuestos = [
+        ...especiales.slice(0, 4),
+        especiales[4], ...ayudasRestantes.slice(0, 3),
+        ...ayudasRestantes.slice(3, 5), ...promedios.slice(0, 2),
+        ...promedios.slice(2, 6),
+        promedios[6], ...avanzados.slice(0, 3),
+        ...avanzados.slice(3, 7)
+      ].filter(Boolean);
+
+      let html = `<div class="row-label"></div><div class="col-label">C1</div><div class="col-label">C2</div><div class="col-label">C3</div><div class="col-label">C4</div>`;
+
+      for (let fila = 6; fila >= 1; fila--) {
+        const inicioIdx = (fila - 1) * 4;
+        const filaAlumnos = ordenPuestos.slice(inicioIdx, inicioIdx + 4);
+        html += `<div class="row-label">F${fila}</div>`;
+        filaAlumnos.forEach(est => {
+          const catTexto = est.categoria === 'ayuda' ? 'Apoyo' : est.categoria.charAt(0).toUpperCase() + est.categoria.slice(1);
+          const copiaTag = est.copia ? `<div class="seat-tag-copia">Cerca Escritorio</div>` : '';
+          html += `
+            <div class="seat-box">
+              <div class="seat-name">${obtenerNombreCorto(est)}</div>
+              <div class="seat-meta">${catTexto}</div>
+              ${copiaTag}
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    window.abrirModalUbicacion = function() {
+      renderizarCroquisAula();
+      document.getElementById('modalUbicacion').classList.add('active');
+    };
+
+    window.cerrarModalUbicacion = function() {
+      document.getElementById('modalUbicacion').classList.remove('active');
+    };
+
+    window.alternarEspejoAula = function() {
+      const board = document.getElementById('classroomBoard');
+      const titulo = document.getElementById('tituloUbicacion');
+      board.classList.toggle('mirrored');
+      if (board.classList.contains('mirrored')) {
+        titulo.innerText = "Ubicación en el Aula - 1 BGU (Vista Espejo para Pizarra)";
+      } else {
+        titulo.innerText = "Ubicación en el Aula - 1 BGU (Vista Desde Escritorio)";
+      }
     };
 
     function obtenerNombreParaGrupo(alumno, listaAlumnos) {
