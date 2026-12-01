@@ -53,13 +53,14 @@
       .grid-container { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(8, 1fr); }
     }
 
+    /* VISTA ESTUDIANTE POR DEFECTO: AZUL MARINO Y LETRAS AMARILLAS */
     .student-card {
-      background-color: #fef08a; border: 1px solid #eab308; border-radius: 6px;
+      background-color: #0f172a; border: 1px solid #1e3a8a; border-radius: 6px;
       padding: 6px; display: flex; flex-direction: column; justify-content: center;
       align-items: center; gap: 4px; transition: all 0.2s ease; overflow: hidden;
       cursor: pointer; position: relative;
     }
-    .student-card:hover { filter: brightness(1.05); }
+    .student-card:hover { filter: brightness(1.12); }
 
     .note-indicator {
       position: absolute; top: 3px; left: 5px; width: 6px; height: 6px;
@@ -68,24 +69,37 @@
     .student-card.has-notes.teacher-mode .note-indicator { display: block; }
 
     .star-badge {
-      position: absolute; top: 2px; right: 4px; color: #facc15; font-size: 16px; font-weight: bold;
+      position: absolute; top: 2px; right: 4px; color: #eab308; font-size: 16px; font-weight: bold;
       pointer-events: none; display: none;
     }
     .student-card.teacher-mode.cat-avanzado .star-badge { display: block; }
 
+    /* INSIGNIA PARA UBICAR CERCA DEL ESCRITORIO (SOLO MODO PROFESOR) */
+    .desk-badge {
+      position: absolute; bottom: 2px; right: 4px;
+      background-color: #dc2626; color: #ffffff;
+      font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 3px;
+      letter-spacing: 0.3px; pointer-events: none; display: none;
+    }
+    .student-card.teacher-mode.is-copia .desk-badge { display: block; }
+    .student-card.teacher-mode.is-copia {
+      box-shadow: inset 0 0 0 2px #ef4444;
+    }
+
     .student-card .student-number {
-      background-color: #0284c7; color: #fef08a; font-weight: bold; min-width: 18px; height: 16px;
+      background-color: #1e3a8a; color: #facc15; font-weight: bold; min-width: 18px; height: 16px;
       border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;
     }
     .student-card .student-lastname {
       font-size: 11px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      color: #1e3a8a; flex-grow: 1;
+      color: #facc15; flex-grow: 1;
     }
     .student-card .student-name {
       font-size: 15px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      color: #1e3a8a; width: 100%; text-align: center;
+      color: #fde047; width: 100%; text-align: center;
     }
 
+    /* MODO PROFESOR: CATEGORÍAS */
     .student-card.teacher-mode.cat-avanzado { background-color: #fef08a; border-color: #eab308; }
     .student-card.teacher-mode.cat-avanzado .student-number { background-color: #ca8a04; color: #fef08a; }
     .student-card.teacher-mode.cat-avanzado .student-lastname { color: #854d0e; }
@@ -145,7 +159,7 @@
     .modal-footer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
     .modal-actions-top { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
 
-    /* 🎃 HALLOWEEN / FANTASMA EN EL BANNER */
+    /* HALLOWEEN / FANTASMA EN EL BANNER */
     .epic-banner {
       text-align: center; background: linear-gradient(135deg, #1e1b4b, #311042);
       border: 1px solid #a855f7; border-radius: 6px; padding: 10px 6px; margin-bottom: 6px;
@@ -242,7 +256,6 @@
       <div class="modal-body">
         <div class="epic-banner">
           <div class="halloween-ghost-container">
-            <!-- 👻 Fantasma estilo Pac-Man -->
             <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 30C12 17.8497 21.8497 8 34 8C46.1503 8 56 17.8497 56 30V54L49.5 49L43 54L36.5 49L30 54L23.5 49L17 54L12 49V30Z" fill="#f8fafc" stroke="#c084fc" stroke-width="2.5" stroke-linejoin="round"/>
               <ellipse cx="26" cy="28" rx="4.5" ry="6" fill="#0f172a"/>
@@ -302,32 +315,33 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // Cambia copia: false a copia: true en los estudiantes que deben sentarse cerca de tu escritorio
     const alumnos = [
-      { id: 1, nombre: "ALBUJA, JUAN MARTIN", categoria: "ayuda" },
-      { id: 2, nombre: "ANGULO, JUAN JOSE", categoria: "avanzado" },
-      { id: 3, nombre: "BORJA, CAMILA RAPHAELA", categoria: "ayuda" },
-      { id: 4, nombre: "CONTRERAS, SAMUEL", categoria: "avanzado" },
-      { id: 5, nombre: "CORTÉS, BENJAMÍN", categoria: "ayuda" },
-      { id: 6, nombre: "GALLARDO, NABILA", categoria: "ayuda" },
-      { id: 7, nombre: "GONZÁLEZ, EMILIA", categoria: "avanzado" },
-      { id: 8, nombre: "GUERRERO, LUCIANA", categoria: "avanzado" },
-      { id: 25, nombre: "IÑARREA, MATEO", categoria: "ayuda" },
-      { id: 9, nombre: "JARAMILLO, ALEGRÍA", categoria: "ayuda" },
-      { id: 10, nombre: "LARREA, FIORELLA", categoria: "ayuda" },
-      { id: 11, nombre: "LARREA, MATEO", categoria: "avanzado" },
-      { id: 12, nombre: "LOOR, ALISSA SOPHIA", categoria: "promedio" },
-      { id: 13, nombre: "LÓPEZ, EMILIANO JOSÉ", categoria: "avanzado" },
-      { id: 14, nombre: "MATA, CAYETANO", categoria: "ayuda" },
-      { id: 15, nombre: "MELO, ABIGAIL MICAELA", categoria: "ayuda" },
-      { id: 16, nombre: "MOLINA, NICOLÁS", categoria: "promedio" },
-      { id: 17, nombre: "SAMANIEGO, FERNANDA", categoria: "ayuda" },
-      { id: 18, nombre: "SÁNCHEZ, RAPHAELLA CAROLINA", categoria: "promedio" },
-      { id: 19, nombre: "SANCHEZ, JOSE ALEJANDRO", categoria: "promedio" },
-      { id: 20, nombre: "SUÁREZ, PAULO", categoria: "avanzado" },
-      { id: 21, nombre: "TOBAR, AGUSTÍN", categoria: "ayuda" },
-      { id: 22, nombre: "TORRES, MATEO", categoria: "promedio" },
-      { id: 23, nombre: "TORRES, MARTINA", categoria: "avanzado" },
-      { id: 24, nombre: "TRUJILLO, SEBASTIÁN MATEO", categoria: "avanzado" }
+      { id: 1, nombre: "ALBUJA, JUAN MARTIN", categoria: "ayuda", copia: true },
+      { id: 2, nombre: "ANGULO, JUAN JOSE", categoria: "promedio", copia: false },
+      { id: 3, nombre: "BORJA, CAMILA RAPHAELA", categoria: "ayuda", copia: true },
+      { id: 4, nombre: "CONTRERAS, SAMUEL", categoria: "avanzado", copia: false },
+      { id: 5, nombre: "CORTÉS, BENJAMÍN", categoria: "ayuda", copia: false },
+      { id: 6, nombre: "GALLARDO, NABILA", categoria: "ayuda", copia: false },
+      { id: 7, nombre: "GONZÁLEZ, EMILIA", categoria: "avanzado", copia: false },
+      { id: 8, nombre: "GUERRERO, LUCIANA", categoria: "avanzado", copia: false },
+      { id: 25, nombre: "IÑARREA, MATEO", categoria: "ayuda", copia: false },
+      { id: 9, nombre: "JARAMILLO, ALEGRÍA", categoria: "ayuda", copia: false },
+      { id: 10, nombre: "LARREA, FIORELLA", categoria: "ayuda", copia: true },
+      { id: 11, nombre: "LARREA, MATEO", categoria: "avanzado", copia: false },
+      { id: 12, nombre: "LOOR, ALISSA SOPHIA", categoria: "promedio", copia: false },
+      { id: 13, nombre: "LÓPEZ, EMILIANO JOSÉ", categoria: "avanzado", copia: false },
+      { id: 14, nombre: "MATA, CAYETANO", categoria: "ayuda", copia: true },
+      { id: 15, nombre: "MELO, ABIGAIL MICAELA", categoria: "ayuda", copia: true },
+      { id: 16, nombre: "MOLINA, NICOLÁS", categoria: "promedio", copia: false },
+      { id: 17, nombre: "SAMANIEGO, FERNANDA", categoria: "ayuda", copia: true },
+      { id: 18, nombre: "SÁNCHEZ, RAPHAELLA CAROLINA", categoria: "promedio", copia: false },
+      { id: 19, nombre: "SANCHEZ, JOSE ALEJANDRO", categoria: "promedio", copia: false },
+      { id: 20, nombre: "SUÁREZ, PAULO", categoria: "avanzado", copia: false },
+      { id: 21, nombre: "TOBAR, AGUSTÍN", categoria: "ayuda", copia: false },
+      { id: 22, nombre: "TORRES, MATEO", categoria: "promedio", copia: false },
+      { id: 23, nombre: "TORRES, MARTINA", categoria: "promedio", copia: false },
+      { id: 24, nombre: "TRUJILLO, SEBASTIÁN MATEO", categoria: "avanzado", copia: false }
     ];
 
     const grid = document.getElementById('grid');
@@ -420,14 +434,17 @@
       
       const card = document.createElement('div');
       const catClass = `cat-${alumno.categoria}`;
-      card.className = `student-card ${catClass}`;
+      const copiaClass = alumno.copia ? 'is-copia' : '';
+      card.className = `student-card ${catClass} ${copiaClass}`.trim();
       card.id = `card-${alumno.id}`;
 
       const estrellaHtml = '<div class="star-badge">★</div>';
+      const escritorioHtml = '<div class="desk-badge">ESCRITORIO</div>';
 
       card.innerHTML = `
         <div class="note-indicator"></div>
         ${estrellaHtml}
+        ${escritorioHtml}
         <div class="number-lastname-row">
           <div class="student-number">${numStr}</div>
           <div class="student-lastname" title="${apellido}">${apellido}</div>
