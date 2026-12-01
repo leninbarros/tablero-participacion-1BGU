@@ -145,21 +145,30 @@
     .modal-footer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
     .modal-actions-top { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
 
+    /* 🎃 HALLOWEEN / FANTASMA EN EL BANNER */
     .epic-banner {
       text-align: center; background: linear-gradient(135deg, #1e1b4b, #311042);
       border: 1px solid #a855f7; border-radius: 6px; padding: 10px 6px; margin-bottom: 6px;
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+      min-height: 68px;
     }
     .halloween-ghost-container {
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-      display: flex; align-items: center; animation: moveGhostAcross 4s ease-in-out infinite alternate; pointer-events: none;
+      display: flex; align-items: center; animation: floatGhost 5s ease-in-out infinite; pointer-events: none;
+      z-index: 1;
     }
-    @keyframes moveGhostAcross {
-      0% { transform: translate(0, -50%) translateY(0) scaleX(1); }
-      48% { transform: translate(calc(100vw - 120px), -50%) translateY(-6px) scaleX(1); }
-      50% { transform: translate(calc(100vw - 120px), -50%) translateY(0) scaleX(-1); }
-      98% { transform: translate(0, -50%) translateY(6px) scaleX(-1); }
-      100% { transform: translate(0, -50%) translateY(0) scaleX(1); }
+    .banner-text-content {
+      position: relative; z-index: 2;
+      text-shadow: 0 2px 6px rgba(15, 23, 42, 0.85);
+    }
+    @keyframes floatGhost {
+      0% { left: 8px; transform: translateY(-50%) translateY(0px) scaleX(1); }
+      24% { transform: translateY(-50%) translateY(-6px) scaleX(1); }
+      48% { left: calc(100% - 52px); transform: translateY(-50%) translateY(2px) scaleX(1); }
+      50% { left: calc(100% - 52px); transform: translateY(-50%) translateY(0px) scaleX(-1); }
+      74% { transform: translateY(-50%) translateY(-6px) scaleX(-1); }
+      98% { left: 8px; transform: translateY(-50%) translateY(2px) scaleX(-1); }
+      100% { left: 8px; transform: translateY(-50%) translateY(0px) scaleX(1); }
     }
     .countdown-timer {
       font-size: 1.8rem; font-weight: 900; color: #facc15;
@@ -233,23 +242,19 @@
       <div class="modal-body">
         <div class="epic-banner">
           <div class="halloween-ghost-container">
-            <!-- Muñeco de Nieve Navideño -->
+            <!-- 👻 Fantasma estilo Pac-Man -->
             <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="46" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-              <circle cx="32" cy="26" r="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-              <rect x="26" y="8" width="12" height="8" fill="#1e293b"/>
-              <rect x="22" y="14" width="20" height="3" fill="#ef4444"/>
-              <path d="M24 22C28 24 36 24 40 22C42 24 42 28 40 28C36 28 28 28 24 28C22 28 22 24 24 22Z" fill="#ef4444"/>
-              <path d="M37 28L42 38" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="29" cy="24" r="1.5" fill="#0f172a"/>
-              <circle cx="35" cy="24" r="1.5" fill="#0f172a"/>
-              <circle cx="32" cy="40" r="1.5" fill="#0f172a"/>
-              <circle cx="32" cy="46" r="1.5" fill="#0f172a"/>
-              <path d="M32 26L38 27L32 28Z" fill="#f97316"/>
+              <path d="M12 30C12 17.8497 21.8497 8 34 8C46.1503 8 56 17.8497 56 30V54L49.5 49L43 54L36.5 49L30 54L23.5 49L17 54L12 49V30Z" fill="#f8fafc" stroke="#c084fc" stroke-width="2.5" stroke-linejoin="round"/>
+              <ellipse cx="26" cy="28" rx="4.5" ry="6" fill="#0f172a"/>
+              <ellipse cx="42" cy="28" rx="4.5" ry="6" fill="#0f172a"/>
+              <circle cx="27.5" cy="26.5" r="1.8" fill="#38bdf8"/>
+              <circle cx="43.5" cy="26.5" r="1.8" fill="#38bdf8"/>
             </svg>
           </div>
-          <div style="font-size: 11px; font-weight: bold; color: #c084fc; text-transform: uppercase;">¡Mueven mesas y sillas! Tiempo restante:</div>
-          <div class="countdown-timer" id="timerDisplay">02:00</div>
+          <div class="banner-text-content">
+            <div style="font-size: 11px; font-weight: bold; color: #c084fc; text-transform: uppercase;">¡Mueven mesas y sillas! Tiempo restante:</div>
+            <div class="countdown-timer" id="timerDisplay">02:00</div>
+          </div>
         </div>
         <div class="group-grid" id="modalBodyGrupos"></div>
       </div>
@@ -298,7 +303,7 @@
     const db = getFirestore(app);
 
     const alumnos = [
-   { id: 1, nombre: "ALBUJA, JUAN MARTIN", categoria: "ayuda" },
+      { id: 1, nombre: "ALBUJA, JUAN MARTIN", categoria: "ayuda" },
       { id: 2, nombre: "ANGULO, JUAN JOSE", categoria: "avanzado" },
       { id: 3, nombre: "BORJA, CAMILA RAPHAELA", categoria: "promedio" },
       { id: 4, nombre: "CONTRERAS, SAMUEL", categoria: "avanzado" },
@@ -703,7 +708,7 @@
       });
 
       document.getElementById('modalGrupos').classList.add('active');
-document.getElementById('youtubeAudio').src = "https://www.youtube.com/embed/RVaK4aek9Co?autoplay=1&enablejsapi=1";
+      document.getElementById('youtubeAudio').src = "https://www.youtube.com/embed/nETlIcLmSFU?autoplay=1";
       iniciarTemporizador(120, grupos.length);
     }
 
