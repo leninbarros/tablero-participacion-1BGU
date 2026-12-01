@@ -129,6 +129,9 @@
     .group-btn { background-color: #0284c7; color: white; }
     .map-btn { background-color: #7c3aed; color: white; }
     .pdf-btn { background-color: #10b981; color: white; }
+    .lock-btn-locked { background-color: #b45309; color: #ffffff; }
+    .lock-btn-unlocked { background-color: #15803d; color: #ffffff; }
+    .secondary-btn { background-color: #334155; color: #f8fafc; }
 
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(15, 23, 42, 0.9);
@@ -221,15 +224,18 @@
     .group-members-list { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: center; margin-top: 2px; }
     .group-member-name { font-size: 12px; color: #f8fafc; font-weight: 500; }
 
-    /* CROQUIS DE UBICACIÓN EN EL AULA (VISTA ESPEJO PARA PIZARRA) */
+    /* CROQUIS DE UBICACIÓN EN EL AULA: AZUL MARINO Y LETRAS BLANCAS */
     .classroom-toolbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: 8px; background-color: #0f172a; padding: 6px 10px; border-radius: 6px;
       border: 1px solid #334155; font-size: 11px;
     }
-    .classroom-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .legend-pill { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #e2e8f0; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .classroom-controls-right {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .classroom-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .legend-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #e2e8f0; }
+    .legend-circle { width: 10px; height: 10px; border-radius: 50%; background-color: #ffffff; display: inline-block; }
 
     .classroom-board {
       background-color: #0b1220; border: 1px solid #334155; border-radius: 8px;
@@ -258,15 +264,30 @@
       font-size: 11px; font-weight: 800; color: #38bdf8; text-align: center; padding-bottom: 2px;
     }
     .seat-box {
-      background-color: #991b1b; border: 1px solid #ef4444; border-radius: 6px;
-      padding: 6px 8px; min-height: 54px; display: flex; flex-direction: column;
-      justify-content: center; align-items: center; text-align: center; gap: 2px;
+      position: relative;
+      background-color: #172554; border: 1px solid #1d4ed8; border-radius: 6px;
+      padding: 6px 8px; min-height: 52px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .seat-name { font-size: 12px; font-weight: 800; color: #ffffff; line-height: 1.15; }
-    .seat-meta { font-size: 10px; font-weight: 700; color: #fecaca; }
-    .seat-tag-copia {
-      background-color: #facc15; color: #450a0a; font-size: 8px; font-weight: 900;
-      padding: 1px 4px; border-radius: 3px; text-transform: uppercase; margin-top: 1px;
+    .classroom-board.locked .seat-box,
+    .classroom-board.locked .special-seat-box {
+      cursor: default;
+    }
+    .classroom-board:not(.locked) .seat-box:hover,
+    .classroom-board:not(.locked) .special-seat-box:hover {
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .seat-selected {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+    .seat-name { font-size: 13px; font-weight: 800; color: #ffffff; line-height: 1.15; }
+    .copia-corner-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background-color: #ffffff; pointer-events: none;
     }
 
     .front-zone-row {
@@ -275,14 +296,17 @@
       border-top: 1px dashed #334155;
     }
     .special-seat-box {
+      position: relative;
       grid-column: 3; /* Alineado con C2 */
-      background-color: #1d4ed8; border: 2px solid #60a5fa; border-radius: 6px;
-      padding: 6px 8px; text-align: center; color: #ffffff;
+      background-color: #1e3a8a; border: 2px solid #3b82f6; border-radius: 6px;
+      padding: 6px 8px; text-align: center; color: #ffffff; min-height: 52px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .teacher-desk-box {
       grid-column: 5; /* Escritorio compacto en la esquina */
-      background-color: #78350f; border: 1px solid #f59e0b; border-radius: 6px;
-      padding: 6px 10px; text-align: center; color: #fef3c7; font-size: 11px; font-weight: 800;
+      background-color: #172554; border: 1px solid #3b82f6; border-radius: 6px;
+      padding: 6px 10px; text-align: center; color: #ffffff; font-size: 11px; font-weight: 800;
       width: 78%; justify-self: end;
     }
 
@@ -321,22 +345,22 @@
       <div class="modal-body">
         <div class="classroom-toolbar">
           <div class="classroom-legend">
-            <span class="legend-pill"><span class="legend-dot" style="background:#ef4444;"></span> Puestos de clase (24)</span>
-            <span class="legend-pill"><span class="legend-dot" style="background:#3b82f6;"></span> Puesto especial Fiorella (3 meses)</span>
-            <span class="legend-pill"><span class="legend-dot" style="background:#facc15;"></span> Cerca escritorio</span>
+            <span class="legend-pill"><span class="legend-circle"></span> Cerca escritorio</span>
+            <span id="estadoIntercambioTexto" style="color:#94a3b8;">Candado activo: desbloquea para intercambiar puestos.</span>
           </div>
-          <button class="action-btn group-btn" style="font-size:11px; padding:3px 8px;" onclick="alternarEspejoAula()">🪞 Alternar Vista Espejo</button>
+          <div class="classroom-controls-right">
+            <button class="action-btn lock-btn-locked" id="btnCandadoAula" style="font-size:11px; padding:3px 8px;" onclick="alternarCandadoAula()">🔒 Bloqueado</button>
+            <button class="action-btn group-btn" style="font-size:11px; padding:3px 8px;" onclick="alternarEspejoAula()">🪞 Vista Espejo</button>
+            <button class="action-btn secondary-btn" style="font-size:11px; padding:3px 8px;" onclick="restaurarUbicacionPorDefecto()">↺ Por Defecto</button>
+          </div>
         </div>
 
-        <div class="classroom-board mirrored" id="classroomBoard">
+        <div class="classroom-board mirrored locked" id="classroomBoard">
           <div class="classroom-grid" id="classroomGrid"></div>
           <div class="front-zone-row">
             <div class="row-label">FRENTE</div>
             <div></div>
-            <div class="special-seat-box">
-              <div class="seat-name">FIORELLA L. (10)</div>
-              <div class="seat-meta">Puesto Especial · 3 meses</div>
-            </div>
+            <div class="special-seat-box" id="seat-special-fiorella" onclick="seleccionarPuestoAula('special')"></div>
             <div></div>
             <div class="teacher-desk-box">ESCRITORIO</div>
           </div>
@@ -403,7 +427,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDcmoMtCw0Vjp1aZbHqkOfqejfg19ghzgg",
@@ -445,6 +469,33 @@
       { id: 24, nombre: "TRUJILLO, SEBASTIÁN MATEO", categoria: "avanzado", copia: false }
     ];
 
+    const STORAGE_KEY_AULA = "ubicacion_aula_1bgu_v1";
+
+    function construirConfiguracionPorDefecto() {
+      const especiales = alumnos.filter(a => a.copia && a.id !== 10);
+      const ayudasRestantes = alumnos.filter(a => !a.copia && a.categoria === 'ayuda' && a.id !== 10);
+      const promedios = alumnos.filter(a => !a.copia && a.categoria === 'promedio' && a.id !== 10);
+      const avanzados = alumnos.filter(a => !a.copia && a.categoria === 'avanzado' && a.id !== 10);
+
+      const gridIds = [
+        ...especiales.slice(0, 4),
+        especiales[4], ...ayudasRestantes.slice(0, 3),
+        ...ayudasRestantes.slice(3, 5), ...promedios.slice(0, 2),
+        ...promedios.slice(2, 6),
+        promedios[6], ...avanzados.slice(0, 3),
+        ...avanzados.slice(3, 7)
+      ].filter(Boolean).map(a => a.id);
+
+      return {
+        gridIds,
+        specialId: 10
+      };
+    }
+
+    let ubicacionAula = construirConfiguracionPorDefecto();
+    let aulaBloqueada = true;
+    let puestoSeleccionadoKey = null;
+
     const grid = document.getElementById('grid');
     let alumnoActualId = null;
     let alumnoActualNombre = "";
@@ -467,7 +518,7 @@
       });
     };
 
-    function obtenerNombreCorto(alumno) {
+    function parsearNombreApellido(alumno) {
       let apellido = "";
       let primerNombre = "";
       if (alumno.nombre.includes(',')) {
@@ -479,57 +530,226 @@
         primerNombre = partes[0];
         apellido = partes[partes.length - 1];
       }
-      const numStr = alumno.id < 10 ? `0${alumno.id}` : alumno.id;
-      return `${primerNombre} ${apellido.charAt(0)}. (${numStr})`;
+      return {
+        primerNombre,
+        apellido,
+        inicialApellido: apellido.charAt(0) || ""
+      };
     }
+
+    function obtenerEtiquetaSinSiglaInnecesaria(alumno) {
+      const actual = parsearNombreApellido(alumno);
+      const mismosNombres = alumnos.filter(
+        a => a.id !== alumno.id && parsearNombreApellido(a).primerNombre === actual.primerNombre
+      );
+
+      if (mismosNombres.length === 0) {
+        return actual.primerNombre;
+      }
+
+      const mismasInicialesApellido = mismosNombres.filter(
+        a => parsearNombreApellido(a).inicialApellido === actual.inicialApellido
+      );
+
+      if (mismasInicialesApellido.length > 0 && actual.apellido) {
+        return `${actual.primerNombre} ${actual.apellido}`;
+      }
+
+      return actual.inicialApellido
+        ? `${actual.primerNombre} ${actual.inicialApellido}.`
+        : actual.primerNombre;
+    }
+
+    function validarConfiguracionAula(data) {
+      if (!data || !Array.isArray(data.gridIds) || data.gridIds.length !== 24) return false;
+      const todosIds = new Set([...data.gridIds, data.specialId]);
+      if (todosIds.size !== 25) return false;
+      return alumnos.every(a => todosIds.has(a.id));
+    }
+
+    async function cargarUbicacionAula() {
+      let cargada = false;
+      try {
+        const localRaw = localStorage.getItem(STORAGE_KEY_AULA);
+        if (localRaw) {
+          const parsedLocal = JSON.parse(localRaw);
+          if (validarConfiguracionAula(parsedLocal)) {
+            ubicacionAula = parsedLocal;
+            cargada = true;
+          }
+        }
+      } catch (e) {
+        console.error("Error leyendo ubicación local:", e);
+      }
+
+      try {
+        const docSnap = await getDoc(doc(db, "ubicacion_aula", "1bgu"));
+        if (docSnap.exists()) {
+          const remoteData = docSnap.data();
+          if (validarConfiguracionAula(remoteData)) {
+            ubicacionAula = remoteData;
+            localStorage.setItem(STORAGE_KEY_AULA, JSON.stringify(ubicacionAula));
+            cargada = true;
+          }
+        }
+      } catch (e) {
+        console.error("Error cargando ubicación de Firebase:", e);
+      }
+
+      if (!cargada) {
+        ubicacionAula = construirConfiguracionPorDefecto();
+      }
+    }
+
+    async function guardarUbicacionAula() {
+      try {
+        localStorage.setItem(STORAGE_KEY_AULA, JSON.stringify(ubicacionAula));
+      } catch (e) {
+        console.error("Error guardando ubicación local:", e);
+      }
+      try {
+        await setDoc(doc(db, "ubicacion_aula", "1bgu"), {
+          gridIds: ubicacionAula.gridIds,
+          specialId: ubicacionAula.specialId,
+          actualizado: new Date().toISOString()
+        });
+      } catch (e) {
+        console.error("Error guardando ubicación en Firebase:", e);
+      }
+    }
+
+    function actualizarEstadoCandadoUI() {
+      const board = document.getElementById('classroomBoard');
+      const btn = document.getElementById('btnCandadoAula');
+      const estadoTxt = document.getElementById('estadoIntercambioTexto');
+
+      if (aulaBloqueada) {
+        board.classList.add('locked');
+        btn.className = 'action-btn lock-btn-locked';
+        btn.innerText = '🔒 Bloqueado';
+        estadoTxt.innerText = 'Candado activo: desbloquea para intercambiar puestos.';
+      } else {
+        board.classList.remove('locked');
+        btn.className = 'action-btn lock-btn-unlocked';
+        btn.innerText = '🔓 Desbloqueado';
+        estadoTxt.innerText = puestoSeleccionadoKey
+          ? 'Selecciona el segundo puesto para intercambiar.'
+          : 'Haz clic en un puesto para elegir el primero.';
+      }
+    }
+
+    window.alternarCandadoAula = function() {
+      aulaBloqueada = !aulaBloqueada;
+      puestoSeleccionadoKey = null;
+      actualizarEstadoCandadoUI();
+      renderizarCroquisAula();
+    };
+
+    window.seleccionarPuestoAula = async function(key) {
+      if (aulaBloqueada) return;
+
+      if (!puestoSeleccionadoKey) {
+        puestoSeleccionadoKey = key;
+        actualizarEstadoCandadoUI();
+        renderizarCroquisAula();
+        return;
+      }
+
+      if (puestoSeleccionadoKey === key) {
+        puestoSeleccionadoKey = null;
+        actualizarEstadoCandadoUI();
+        renderizarCroquisAula();
+        return;
+      }
+
+      const obtenerAlumnoPorKey = (k) => {
+        if (k === 'special') return ubicacionAula.specialId;
+        const idx = Number(k.replace('grid-', ''));
+        return ubicacionAula.gridIds[idx];
+      };
+
+      const asignarAlumnoPorKey = (k, alumnoId) => {
+        if (k === 'special') {
+          ubicacionAula.specialId = alumnoId;
+        } else {
+          const idx = Number(k.replace('grid-', ''));
+          ubicacionAula.gridIds[idx] = alumnoId;
+        }
+      };
+
+      const idA = obtenerAlumnoPorKey(puestoSeleccionadoKey);
+      const idB = obtenerAlumnoPorKey(key);
+
+      asignarAlumnoPorKey(puestoSeleccionadoKey, idB);
+      asignarAlumnoPorKey(key, idA);
+
+      puestoSeleccionadoKey = null;
+      actualizarEstadoCandadoUI();
+      renderizarCroquisAula();
+      await guardarUbicacionAula();
+    };
+
+    window.restaurarUbicacionPorDefecto = async function() {
+      if (!confirm("¿Restaurar la ubicación inicial del aula?")) return;
+      ubicacionAula = construirConfiguracionPorDefecto();
+      puestoSeleccionadoKey = null;
+      renderizarCroquisAula();
+      actualizarEstadoCandadoUI();
+      await guardarUbicacionAula();
+    };
 
     function renderizarCroquisAula() {
       const container = document.getElementById('classroomGrid');
-      if (!container) return;
+      const specialBox = document.getElementById('seat-special-fiorella');
+      if (!container || !specialBox) return;
 
-      const especiales = alumnos.filter(a => a.copia && a.id !== 10);
-      const ayudasRestantes = alumnos.filter(a => !a.copia && a.categoria === 'ayuda' && a.id !== 10);
-      const promedios = alumnos.filter(a => !a.copia && a.categoria === 'promedio' && a.id !== 10);
-      const avanzados = alumnos.filter(a => !a.copia && a.categoria === 'avanzado' && a.id !== 10);
-
-      // Orden de los 24 puestos desde F1 (cerca del escritorio/frente) hasta F6 (atrás)
-      const ordenPuestos = [
-        ...especiales.slice(0, 4),
-        especiales[4], ...ayudasRestantes.slice(0, 3),
-        ...ayudasRestantes.slice(3, 5), ...promedios.slice(0, 2),
-        ...promedios.slice(2, 6),
-        promedios[6], ...avanzados.slice(0, 3),
-        ...avanzados.slice(3, 7)
-      ].filter(Boolean);
-
+      const mapaAlumnos = new Map(alumnos.map(a => [a.id, a]));
       let html = `<div class="row-label"></div><div class="col-label">C1</div><div class="col-label">C2</div><div class="col-label">C3</div><div class="col-label">C4</div>`;
 
       for (let fila = 6; fila >= 1; fila--) {
         const inicioIdx = (fila - 1) * 4;
-        const filaAlumnos = ordenPuestos.slice(inicioIdx, inicioIdx + 4);
         html += `<div class="row-label">F${fila}</div>`;
-        filaAlumnos.forEach(est => {
-          const catTexto = est.categoria === 'ayuda' ? 'Apoyo' : est.categoria.charAt(0).toUpperCase() + est.categoria.slice(1);
-          const copiaTag = est.copia ? `<div class="seat-tag-copia">Cerca Escritorio</div>` : '';
+        for (let col = 0; col < 4; col++) {
+          const idx = inicioIdx + col;
+          const alumnoId = ubicacionAula.gridIds[idx];
+          const est = mapaAlumnos.get(alumnoId);
+          const key = `grid-${idx}`;
+          const selectedClass = puestoSeleccionadoKey === key ? 'seat-selected' : '';
+          const puntoBlanco = est && est.copia ? `<span class="copia-corner-dot" title="Cerca del escritorio"></span>` : '';
+          const etiqueta = est ? obtenerEtiquetaSinSiglaInnecesaria(est) : '';
+
           html += `
-            <div class="seat-box">
-              <div class="seat-name">${obtenerNombreCorto(est)}</div>
-              <div class="seat-meta">${catTexto}</div>
-              ${copiaTag}
+            <div class="seat-box ${selectedClass}" onclick="seleccionarPuestoAula('${key}')">
+              ${puntoBlanco}
+              <div class="seat-name">${etiqueta}</div>
             </div>
           `;
-        });
+        }
       }
 
       container.innerHTML = html;
+
+      const specialEst = mapaAlumnos.get(ubicacionAula.specialId);
+      const specialSelectedClass = puestoSeleccionadoKey === 'special' ? 'seat-selected' : '';
+      const specialDot = specialEst && specialEst.copia ? `<span class="copia-corner-dot" title="Cerca del escritorio"></span>` : '';
+      const specialLabel = specialEst ? obtenerEtiquetaSinSiglaInnecesaria(specialEst) : '';
+
+      specialBox.className = `special-seat-box ${specialSelectedClass}`;
+      specialBox.innerHTML = `
+        ${specialDot}
+        <div class="seat-name">${specialLabel}</div>
+      `;
     }
 
     window.abrirModalUbicacion = function() {
+      puestoSeleccionadoKey = null;
+      actualizarEstadoCandadoUI();
       renderizarCroquisAula();
       document.getElementById('modalUbicacion').classList.add('active');
     };
 
     window.cerrarModalUbicacion = function() {
+      puestoSeleccionadoKey = null;
       document.getElementById('modalUbicacion').classList.remove('active');
     };
 
@@ -967,6 +1187,7 @@
       document.getElementById('modalGrupos').classList.remove('active');
     }
 
+    cargarUbicacionAula();
     cargarBitacorasNube();
   </script>
 </body>
