@@ -53,14 +53,14 @@
       .grid-container { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(8, 1fr); }
     }
 
-    /* VISTA ESTUDIANTE POR DEFECTO: AZUL MARINO Y LETRAS AMARILLAS */
+    /* VISTA ESTUDIANTE POR DEFECTO: FONDO AMARILLO Y LETRAS/NÚMEROS AZULES */
     .student-card {
-      background-color: #0f172a; border: 1px solid #1e3a8a; border-radius: 6px;
+      background-color: #fef08a; border: 1px solid #eab308; border-radius: 6px;
       padding: 6px; display: flex; flex-direction: column; justify-content: center;
       align-items: center; gap: 4px; transition: all 0.2s ease; overflow: hidden;
       cursor: pointer; position: relative;
     }
-    .student-card:hover { filter: brightness(1.12); }
+    .student-card:hover { filter: brightness(1.05); }
 
     .note-indicator {
       position: absolute; top: 3px; left: 5px; width: 6px; height: 6px;
@@ -69,7 +69,7 @@
     .student-card.has-notes.teacher-mode .note-indicator { display: block; }
 
     .star-badge {
-      position: absolute; top: 2px; right: 4px; color: #eab308; font-size: 16px; font-weight: bold;
+      position: absolute; top: 2px; right: 4px; color: #facc15; font-size: 16px; font-weight: bold;
       pointer-events: none; display: none;
     }
     .student-card.teacher-mode.cat-avanzado .star-badge { display: block; }
@@ -87,16 +87,16 @@
     }
 
     .student-card .student-number {
-      background-color: #1e3a8a; color: #facc15; font-weight: bold; min-width: 18px; height: 16px;
+      background-color: #0284c7; color: #fef08a; font-weight: bold; min-width: 18px; height: 16px;
       border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;
     }
     .student-card .student-lastname {
       font-size: 11px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      color: #facc15; flex-grow: 1;
+      color: #1e3a8a; flex-grow: 1;
     }
     .student-card .student-name {
       font-size: 15px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      color: #fde047; width: 100%; text-align: center;
+      color: #1e3a8a; width: 100%; text-align: center;
     }
 
     /* MODO PROFESOR: CATEGORÍAS */
@@ -315,7 +315,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Cambia copia: false a copia: true en los estudiantes que deben sentarse cerca de tu escritorio
     const alumnos = [
       { id: 1, nombre: "ALBUJA, JUAN MARTIN", categoria: "ayuda", copia: true },
       { id: 2, nombre: "ANGULO, JUAN JOSE", categoria: "promedio", copia: false },
